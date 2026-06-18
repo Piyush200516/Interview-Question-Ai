@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String              @id @default(cuid())
+  username         String              @unique
+  email            String              @unique
+  password         String
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  interviewReports InterviewReport[]
+  blacklistedTokens BlacklistedToken[]
+}
+
+model InterviewReport {
+  id                 String   @id @default(cuid())
+  title              String
+  jobDescription     String
+  resume             String?
+  selfDescription    String?
+  matchScore         Float
+  technicalQuestions Json
+  behavioralQuestions Json
+  skillGaps          Json
+  preparationPlan    Json
+  userId             String
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([userId, createdAt])
+}
+
+model BlacklistedToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  @@index([token])
+}
